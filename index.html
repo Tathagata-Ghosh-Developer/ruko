@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0f">
+  <meta name="color-scheme" content="dark">
   <title>Ruko: an on-device pause button for UPI scams</title>
   <meta name="description" content="Ruko runs on the phone, reads the moment around a UPI payment and pauses it only when the pattern looks like a scam. iQOO Builders Cup, FinTech and Commerce.">
   <meta property="og:title" content="Ruko: an on-device pause button for UPI scams">
@@ -25,7 +27,6 @@
       <a href="#demo">Demo</a>
       <a href="#problem">Problem</a>
       <a href="#how">How it works</a>
-      <a href="#scoring">Fit</a>
       <a href="#plan">Build plan</a>
     </nav>
     <span class="tag">iQOO Builders Cup · FinTech and Commerce</span>
@@ -153,6 +154,7 @@
           at the one moment it matters, and stays out of the way the rest of the time.
         </p>
       </div>
+      <p class="note"><b>What exists today sees one slice each:</b> a screen-share warning in some payment apps, caller ID and family call blocking, bank-side mule detection (RBI MuleHunter.AI), DoT's fraud-risk rating for phone numbers. None of them combines the payer's own phone context at the moment of payment with a family approval step.</p>
     </section>
 
     <!-- HOW -->
@@ -175,7 +177,7 @@
         <li>
           <span class="step-n">3</span>
           <h3>Explain</h3>
-          <p>A small quantized language model writes one plain sentence about why, and reads it aloud in the user's language: Bengali, Hindi, Tamil, English and more.</p>
+          <p>A small quantized language model writes one plain sentence about why, and reads it aloud in the user's language: all 22 scheduled Indian languages and English.</p>
         </li>
         <li>
           <span class="step-n">4</span>
@@ -202,32 +204,6 @@
       <p class="note"><b>Honest constraint:</b> Android does not let third-party apps record call audio, and Ruko doesn't need it. It uses the fact that a call is live, not what is said. As a system feature on iQOO phones it could also read signals an app cannot, such as overlay windows drawn over the UPI app.</p>
     </section>
 
-    <!-- SCORING FIT -->
-    <section class="band" id="scoring" aria-labelledby="scoring-title">
-      <div class="band-head">
-        <p class="eyebrow">Round 1 criteria</p>
-        <h2 id="scoring-title">How Ruko answers each of the four scores</h2>
-      </div>
-      <div class="fit">
-        <article>
-          <h3>Innovation</h3>
-          <p>Today's defences each see one slice: a screen-share warning in some payment apps, caller-ID and family call blocking, bank-side mule detection (MuleHunter.AI), DoT's number risk rating (FRI). Ruko fuses call state, SMS, camera, screen state and the user's own payment history at the moment of payment, and asks family to approve only when the pattern is risky.</p>
-        </article>
-        <article>
-          <h3>Mobile relevance</h3>
-          <p>Nothing here works without the phone. Camera reads the QR and the shop sign. Telephony gives call state. On-device AI scores risk and speaks the warning. Privacy is the reason it must run on the device: call, SMS and payment context should never go to a server.</p>
-        </article>
-        <article>
-          <h3>Feasibility</h3>
-          <p>Every signal maps to a public Android API. The risk model reuses my UPI fraud pipeline (PaySim, 6.36M transactions, GPU XGBoost, cost-based thresholds). The explainer runs on my own inference work. The 5-day prototype scope is below.</p>
-        </article>
-        <article>
-          <h3>Real-world impact</h3>
-          <p>UPI is how India pays, and scams follow it. One paused payment can save a pensioner's savings. The design works for the users scams target most: no reading needed, warnings in their own language, and a family member one tap away.</p>
-        </article>
-      </div>
-    </section>
-
     <!-- BUILD PLAN -->
     <section class="band" id="plan" aria-labelledby="plan-title">
       <div class="band-head">
@@ -238,7 +214,7 @@
         <li><span>Day 1</span><p>Android app (Kotlin, Jetpack Compose). Call-state, notification-listener and screen-capture-state collectors. Local encrypted payment log.</p></li>
         <li><span>Day 2</span><p>QR scan with CameraX + ML Kit barcode and text recognition. Payee-name vs shop-sign match.</p></li>
         <li><span>Day 3</span><p>Risk model: retrain my PaySim XGBoost with context features, export to ONNX / TFLite, run on device. Measure latency on an iQOO phone.</p></li>
-        <li><span>Day 4</span><p>Explainer: quantized small LLM (around 0.5B parameters, 4-bit) for one-line reasons, with Android text-to-speech in Bengali, Hindi and English. Template fallback when the model is unavailable.</p></li>
+        <li><span>Day 4</span><p>Explainer: quantized small LLM (around 0.5B parameters, 4-bit) for one-line reasons, with Android text-to-speech in the user's language. Template fallback when the model is unavailable.</p></li>
         <li><span>Day 5</span><p>Guardian flow (pair two phones, approve or block), demo video and a test on 20 scripted scam and 20 normal sessions, reporting false alarms.</p></li>
       </ol>
       <p class="note">Positioning: Ruko starts as an app with a "check before you pay" scanner and payment-time alerts. The bigger win is shipping it as an iQOO system feature or an SDK that UPI apps call before showing the PIN screen.</p>

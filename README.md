@@ -11,7 +11,7 @@ Most UPI fraud is not a hacked account. A person is talked into paying with thei
 Ruko runs on the phone and reads that context at the moment of payment.
 
 - **Low risk:** nothing happens. Most payments never see Ruko.
-- **Medium risk:** a one-line warning, spoken in the user's language.
+- **Medium risk:** a one-line warning, spoken in any of the 22 scheduled Indian languages or English.
 - **High risk:** the payment pauses and a trusted family member gets a one-tap approve or block request.
 
 ## What the phone does

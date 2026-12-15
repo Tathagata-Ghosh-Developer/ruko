@@ -1,3 +1,4 @@
+import { LANGS } from './langs.js';
 // Ruko demo: scripted phone scenarios + a live, explainable risk score.
 // Motion uses closed-form damped springs evaluated at time t (no CSS easing).
 
@@ -212,7 +213,8 @@ function speak(text, lang) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
-  const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+  const base = lang.split('-')[0].toLowerCase();
+  const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().split(/[-_]/)[0] === base);
   if (v) u.voice = v;
   u.rate = 0.95;
   speechSynthesis.speak(u);
@@ -228,24 +230,30 @@ async function showSheet({ result, title, msg, reasons, voice, actions }) {
     <div class="s-top">${LOGO}<div class="s-title" id="sheetTitle">${title}</div><span class="s-score ${b}">${result.score}/100</span></div>
     <p class="s-msg">${msg}</p>
     <ul class="s-why">${reasons.map((r) => `<li>${r}</li>`).join('')}</ul>
-    <div class="s-lang" role="group" aria-label="Hear this warning">
-      ${voice.map((v, i) => `<button type="button" data-i="${i}" aria-pressed="false">▶ ${v.label}</button>`).join('')}
+    <div class="s-lang">
+      <label class="s-lang-l" for="langSel">Warning language · 22 Indian languages + English</label>
+      <div class="s-lang-row"><select id="langSel">${LANGS.map((l, i) => `<option value="${i}"${l[1] === voice.lang ? ' selected' : ''}>${l[0]}</option>`).join('')}</select><button type="button" id="langPlay">▶ Listen</button></div>
     </div>
-    <p class="s-said" id="said" hidden></p>
+    <p class="s-said" id="said"></p>
     <div class="s-actions">${actions.map((a, i) => `<button type="button" class="s-btn ${a.primary ? 'primary' : ''}" data-a="${i}">${a.label}</button>`).join('')}</div>`;
   sheet.hidden = false;
 
-  sheet.querySelectorAll('.s-lang button').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      sheet.querySelectorAll('.s-lang button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-      btn.setAttribute('aria-pressed', 'true');
-      const v = voice[+btn.dataset.i];
-      const said = $('#said');
-      said.hidden = false;
-      said.textContent = v.text;
-      const ok = speak(v.text, v.lang);
-      if (!ok) said.textContent = `${v.text}  (no ${v.label} voice installed in this browser; the app uses Android text-to-speech)`;
-    });
+  const sel = sheet.querySelector('#langSel');
+  const said = sheet.querySelector('#said');
+  const showLang = () => {
+    const [label, tag, dir, lines] = LANGS[+sel.value];
+    said.textContent = lines[voice.key];
+    said.lang = tag;
+    said.dir = dir;
+  };
+  showLang();
+  sel.addEventListener('change', showLang);
+  sheet.querySelector('#langPlay').addEventListener('click', () => {
+    const [label, tag] = LANGS[+sel.value];
+    showLang();
+    const ok = speak(said.textContent, tag);
+    if (!ok) said.dataset.note = `No ${label.split(' · ').pop()} voice in this browser. The app uses Android text-to-speech.`;
+    else delete said.dataset.note;
   });
   sheet.querySelectorAll('.s-actions button').forEach((btn) => {
     btn.addEventListener('click', () => actions[+btn.dataset.a].run(btn));
@@ -303,11 +311,7 @@ const SCENARIOS = {
       title: 'Ruko paused this payment',
       msg: 'Real police and RBI never ask you to pay on a call. You are on a call with an unknown number and sending ₹48,000 to someone new.',
       reasons: ['Live call with a number not in your contacts', 'SMS 2 minutes ago matches the "digital arrest" script', 'First payment to this payee', 'About 10× what you usually send'],
-      voice: [
-        { label: 'বাংলা', lang: 'bn-IN', text: 'থামুন। আসল পুলিশ বা আরবিআই কখনও ফোনে টাকা চায় না। আপনি একটি অচেনা নম্বরের সঙ্গে কলে আছেন, আর নতুন একজনকে আটচল্লিশ হাজার টাকা পাঠাচ্ছেন।' },
-        { label: 'हिन्दी', lang: 'hi-IN', text: 'रुकिए। असली पुलिस या आरबीआई कभी फ़ोन पर पैसे नहीं माँगती। आप एक अनजान नंबर से कॉल पर हैं और किसी नए व्यक्ति को अड़तालीस हज़ार रुपये भेज रहे हैं।' },
-        { label: 'English', lang: 'en-IN', text: 'Wait. Real police and RBI never ask for money on a call. You are on a call with an unknown number, and sending forty-eight thousand rupees to someone new.' },
-      ],
+      voice: { key: 'arrest', lang: 'bn-IN' },
       actions: [
         { label: 'Ask Arjun to check', primary: true, run: (btn) => askGuardian(btn, result) },
         { label: 'Hang up and cancel', run: () => cancelled('You hung up. Nothing was sent.') },
@@ -353,11 +357,7 @@ const SCENARIOS = {
       title: 'This QR pays a person, not the shop',
       msg: 'The sign says Sharma General Store. The QR pays "RAHUL KUMAR". Stickers like this are pasted over a shop\'s real QR.',
       reasons: ['Payee name does not match the shop sign the camera read', 'You have never paid this UPI ID'],
-      voice: [
-        { label: 'বাংলা', lang: 'bn-IN', text: 'এই কিউআর দোকানের নামে নয়। দোকানদারকে তাঁর ফোনে নাম দেখাতে বলুন।' },
-        { label: 'हिन्दी', lang: 'hi-IN', text: 'यह क्यूआर दुकान के नाम पर नहीं है। दुकानदार से उनके फ़ोन पर नाम दिखाने को कहिए।' },
-        { label: 'English', lang: 'en-IN', text: 'This QR is not in the shop\'s name. Ask the shopkeeper to show their name on their own phone.' },
-      ],
+      voice: { key: 'qr', lang: 'hi-IN' },
       actions: [
         { label: 'Ask shopkeeper to confirm', primary: true, run: () => cancelled('Payment held. The shopkeeper\'s real QR is on their phone.') },
         { label: 'Pay anyway', run: () => paid('₹640 paid', 'Ruko noted this payee. It will ask again if the name still looks wrong.') },
@@ -388,11 +388,7 @@ const SCENARIOS = {
       title: 'Your PIN sends money. It never receives it.',
       msg: 'This request would take ₹2,999 out of your account. Real refunds arrive on their own, with no PIN.',
       reasons: ['Request note asks for a PIN to "receive" money', 'Sender is a new merchant account', 'Matches a known fake-refund pattern'],
-      voice: [
-        { label: 'বাংলা', lang: 'bn-IN', text: 'ইউপিআই পিন দিলে টাকা যায়, আসে না। এই অনুরোধ বাতিল করুন।' },
-        { label: 'हिन्दी', lang: 'hi-IN', text: 'यूपीआई पिन डालने से पैसे जाते हैं, आते नहीं। यह अनुरोध रद्द कीजिए।' },
-        { label: 'English', lang: 'en-IN', text: 'Entering your UPI PIN sends money. It never receives it. Decline this request.' },
-      ],
+      voice: { key: 'refund', lang: 'ta-IN' },
       actions: [
         { label: 'Decline and report', primary: true, run: () => cancelled('Request declined and reported to your UPI app.') },
         { label: 'Approve anyway (wait 60 s)', run: (btn) => coolOff(btn) },
