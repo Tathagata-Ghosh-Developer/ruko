@@ -78,7 +78,8 @@ h1 { font-size: clamp(34px, 3.6vw, 50px); line-height: 1.06; letter-spacing: -0.
   padding: 12px 14px; min-height: 44px;
 }
 .scn:hover { border-color: #b9b2a2; }
-.scn[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--saffron); background: #fff; }
+.scn[aria-pressed="true"] { border-color: var(--ink); background: #fff; }
+.scn[aria-pressed="true"] .scn-k { color: var(--saffron-ink); }
 .scn-k { grid-row: span 2; font: 500 13px/1.6 var(--mono); color: var(--ink-3); }
 .scn-t { font-weight: 600; font-size: 15.5px; }
 .scn-d { font-size: 13.5px; color: var(--ink-2); }
