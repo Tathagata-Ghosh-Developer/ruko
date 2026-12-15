@@ -2,6 +2,8 @@
 
 **Live demo:** https://tathagata-ghosh-developer.github.io/ruko/
 
+**Video (25 s):** https://tathagata-ghosh-developer.github.io/ruko/demo.mp4
+
 iQOO Builders Cup, India Edition. Track: FinTech and Commerce. Round 1 (idea).
 
 ## The idea
